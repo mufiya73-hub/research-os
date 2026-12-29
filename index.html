@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <!--
-  SMART RESEARCH FOLDER v1.1
+  SMART RESEARCH FOLDER v1.2
   Cara pakai: simpan file ini, lalu klik dua kali, atau taruh sebagai index.html di GitHub Pages / Cloudflare Pages. Pakai Chrome atau Edge versi terbaru.
   Internet hanya dibutuhkan untuk memuat PDF.js. Agar bisa dipakai tanpa internet sama sekali,
   simpan pdf.min.js dan pdf.worker.min.js (versi 3.11.174) di folder yang sama dengan file ini.
   Isi: 1) kamus tema, 2) mesin analisis, 3) mesin v1.1, 4) penyimpanan, 5) pemuat PDF.js, 6) antarmuka.
   Data proyek v1.0 dibaca apa adanya. v1.1 hanya menambah field baru, tidak menghapus atau mengubah yang lama.
+  v1.2 tidak mengubah data proyek. Yang baru: tombol ke halaman gap dan novelty di Claude, dan bagian "rujukan" di ekspor .json.
 -->
 <html lang="id">
 <head>
@@ -13,7 +14,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- Halaman ini hanya boleh menghubungi CDN PDF.js. Isi jurnal tidak bisa dikirim ke tempat lain. -->
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; form-action 'none'">
-<title>Smart Research Folder v1.1</title>
+<title>Smart Research Folder v1.2</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0f172a">
 <meta name="application-name" content="Personal Research OS">
@@ -76,7 +77,7 @@ a{color:var(--biru)}
 main{padding:28px 40px 72px;min-width:0}
 .isi{max-width:1160px;margin:0 auto}
 .kepala{display:flex;gap:24px;align-items:flex-start;justify-content:space-between}
-.kepala .aksi{display:flex;gap:8px;flex:none}
+.kepala .aksi{display:flex;gap:8px;flex:none;flex-wrap:wrap}
 .vars{margin-top:8px;color:var(--redup)}
 .vars b{color:var(--tinta);font-weight:600}
 .unggah{margin-top:20px;border:1.5px dashed var(--garis-tegas);border-radius:10px;padding:14px 18px;display:flex;gap:12px 18px;align-items:center;flex-wrap:wrap;background:var(--dasar)}
@@ -1507,7 +1508,9 @@ const PdfJs = (() => {
 /* =====================================================================
    6. ANTARMUKA
    ===================================================================== */
-const VERSI='v1.1';
+const VERSI='v1.2';
+/* Halaman pendamping di Claude. Situs ini tidak mengirim apa pun ke sana; pengguna sendiri yang membuka file proyeknya. */
+const HAL_GAP='https://claude.ai/artifact/GNEoWfmdNtreEWVhbDCRRH';
 const $=(s,e=document)=>e.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const angka=n=>Number(n||0).toLocaleString('id-ID');
@@ -1559,6 +1562,7 @@ function gambar(){
       <button data-a="ekspor-ris">Referensi untuk Mendeley (.ris)<small>Bisa juga untuk Zotero dan EndNote</small></button>
       <button data-a="ekspor-bib">Referensi BibTeX (.bib)<small>Untuk Zotero, Mendeley, dan LaTeX</small></button>
       <button data-a="salin-dp">Salin daftar pustaka lengkap<small>${S.p.set.gaya==='harvard'?'Harvard':'APA 7'}, urut abjad, tanpa duplikat</small></button></div></details>
+      <button class="tbl utama" data-a="cari-gap">Cari gap dan novelty</button>
       <button class="tbl bahaya" data-a="hapus-proyek">Hapus proyek</button></div></div>
   <div id="unggah">${unggah(n)}</div>
   ${S.penuh?`<div class="pemberitahuan">Ruang penyimpanan browser penuh, jadi perubahan terakhir belum tersimpan. Ekspor proyek ini ke .json, lalu hapus proyek lama yang tidak dipakai.<button class="tbl kecil" data-a="ekspor-json">Ekspor sekarang</button></div>`:''}
@@ -1792,6 +1796,13 @@ async function imporJson(f){
   S.p=q; await siapkan(q); await hitungUlang(); simpanP(); Simpan.aktif(q.id); S.tab='arah'; gambar(); roti(`Proyek “${q.nama}” dibuka, ${q.doks.length} jurnal`);
 }
 
+/* Berkas proyek. "rujukan" hanya tambahan untuk halaman pendamping; saat diimpor kembali, bagian itu dihitung ulang. */
+async function unduhProyek(){
+  const teks={}, rujukan={}; for(const d of S.p.doks){ const t=await Simpan.ambil('teks',S.p.id,d.id); if(t) teks[d.id]=t; }
+  for(const d of S.F?.unik||[]) if(d.meta?.judul) rujukan[d.id]={t:sitT(d),p:Mesin.polos(sit(d))};
+  const f=`${namaAman(S.p.nama)}.json`; unduh(f,JSON.stringify({aplikasi:'smart-research-folder',versi:1,diekspor:new Date().toISOString(),proyek:S.p,teks,rujukan}),'application/json'); return f;
+}
+
 /* ---------- Semua aksi tombol ---------- */
 const Aksi={
   'pilih-proyek':id=>{ if(S.proses) return roti('Tunggu proses yang sedang berjalan selesai'); const p=Simpan.proyek(id); if(!p) return roti('Proyek itu tidak ditemukan lagi di browser ini'); Object.assign(S,{tab:'arah',saring:'semua',jenis:'semua',dokStat:'',penuh:false,baris:'semua',draf:null,semuaTemuan:false}); Simpan.aktif(id); scrollTo(0,0); return bukaProyek(p); },
@@ -1832,7 +1843,12 @@ const Aksi={
     simpanP(); panel(); roti(!a?'PDF-nya sudah ada di folder ini':L.length>1?`${L.length} kandidat masuk daftar. ${a.doi||'Judul pertama'} dibuka di tab baru.`:'Kandidat masuk daftar dan dibuka di tab baru.'); },
   'hapus-kandidat':id=>{ S.p.kandidat=S.p.kandidat.filter(k=>k.id!==id); simpanP(); panel(); },
   'ekspor-csv':s=>{ unduh(`audit-${namaAman(S.p.nama)}.csv`,csv(s),'text/csv;charset=utf-8'); $('.menu')?.removeAttribute('open'); roti('Ringkasan audit diunduh'); },
-  'ekspor-json':async()=>{ const teks={}; for(const d of S.p.doks){ const t=await Simpan.ambil('teks',S.p.id,d.id); if(t) teks[d.id]=t; } unduh(`${namaAman(S.p.nama)}.json`,JSON.stringify({aplikasi:'smart-research-folder',versi:1,diekspor:new Date().toISOString(),proyek:S.p,teks}),'application/json'); $('.menu')?.removeAttribute('open'); roti('Proyek diekspor. File PDF aslinya tidak ikut di dalamnya.'); },
+  'cari-gap':async()=>{ const f=await unduhProyek();
+    $('#dlgForm').innerHTML=`<h2>Cari gap dan novelty di Claude</h2>
+    <p style="margin-top:10px">File <b>${esc(f)}</b> sudah diunduh. Buka halaman pendamping di Claude, lalu pilih file itu di sana.</p>
+    <p class="bantu" style="margin-top:12px">Pencarian gap dan penyusunan draf memakai AI, jadi memerlukan akun Claude Anda dan memakai kuotanya. Setelah Anda membuka file itu di Claude, judul dan cuplikan jurnalnya dikirim ke Claude, sedangkan kata kunci pencariannya dikirim ke Consensus. Aplikasi ini sendiri tetap bekerja di laptop.</p>
+    <div class="kaki"><button class="tbl" data-a="tutup-form">Tutup</button><a class="tbl utama" style="text-decoration:none" href="${HAL_GAP}" target="_blank" rel="noopener">Buka halaman Claude</a></div>`; $('#dlgForm').showModal(); },
+  'ekspor-json':async()=>{ await unduhProyek(); $('.menu')?.removeAttribute('open'); roti('Proyek diekspor. File PDF aslinya tidak ikut di dalamnya.'); },
 };
 const SaatProses=/^(?:batal|tab|saring.*|jenis|stat-dok|buka|buka-pdf|tutup-rinci|tutup-form|salin.*|cek-kutipan|scholar|ke-.*|baris-radar|semua-temuan|periksa-draf|jurnal-dok)$/;
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); const mn=$('.menu[open]'); if(mn&&!e.target.closest('.menu')) mn.removeAttribute('open');

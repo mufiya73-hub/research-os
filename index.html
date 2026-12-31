@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!--
-  SMART RESEARCH FOLDER v1.2
+  SMART RESEARCH FOLDER v1.3
   Cara pakai: simpan file ini, lalu klik dua kali, atau taruh sebagai index.html di GitHub Pages / Cloudflare Pages. Pakai Chrome atau Edge versi terbaru.
   Internet hanya dibutuhkan untuk memuat PDF.js. Agar bisa dipakai tanpa internet sama sekali,
   simpan pdf.min.js dan pdf.worker.min.js (versi 3.11.174) di folder yang sama dengan file ini.
   Isi: 1) kamus tema, 2) mesin analisis, 3) mesin v1.1, 4) penyimpanan, 5) pemuat PDF.js, 6) antarmuka.
   Data proyek v1.0 dibaca apa adanya. v1.1 hanya menambah field baru, tidak menghapus atau mengubah yang lama.
   v1.2 tidak mengubah data proyek. Yang baru: tombol ke halaman gap dan novelty di Claude, dan bagian "rujukan" di ekspor .json.
+  v1.3 hanya merapikan tampilan: delapan tab menjadi empat. Data proyek dan semua fitur tetap.
 -->
 <html lang="id">
 <head>
@@ -14,7 +15,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- Halaman ini hanya boleh menghubungi CDN PDF.js. Isi jurnal tidak bisa dikirim ke tempat lain. -->
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; form-action 'none'">
-<title>Smart Research Folder v1.2</title>
+<title>Smart Research Folder v1.3</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0f172a">
 <meta name="application-name" content="Personal Research OS">
@@ -350,6 +351,20 @@ mark{color:inherit;border-radius:3px;padding:1px 3px;background:none}
 @media (max-width:1100px){.siap-b{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:1020px){.dua.sama{grid-template-columns:1fr}}
 @media (max-width:780px){.siap{grid-template-columns:1fr;padding:16px}.siap-b{grid-template-columns:1fr 1fr}.rd,.rd-kepala{grid-template-columns:minmax(90px,1.2fr) 1fr 1fr}.rd .w,.rd-kepala span:last-child{display:none}.tmn li{grid-template-columns:1fr}.naskah{padding:14px 16px}.rek dl{grid-template-columns:1fr}}
+
+/* ---------- v1.3: tampilan ringkas ---------- */
+.menu>div a{display:block;border-radius:6px;padding:9px 11px;font-weight:600;font-size:14px;line-height:1.35;text-decoration:none;color:inherit}
+.menu>div a:hover{background:var(--dasar)}
+.menu>div p{border-top:1px solid var(--garis);margin:6px 11px 4px;padding-top:8px;font-size:12.5px;line-height:1.45;color:var(--redup)}
+.menu>div .bahaya{color:var(--merah)}
+.menu summary{cursor:pointer;user-select:none}.menu summary::after{content:"";width:7px;height:7px;margin:-3px 0 0 9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);display:inline-block;flex:none}
+.sub-tab{display:flex;gap:6px 22px;flex-wrap:wrap;margin-top:16px}
+.sub-tab button{background:none;border:0;padding:4px 0;min-height:32px;font-size:14.5px;font-weight:600;color:var(--redup);cursor:pointer}
+.sub-tab button:hover{color:var(--navy)}.sub-tab [aria-pressed=true]{color:var(--navy);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.lipatan>summary{cursor:pointer;font-weight:600;color:var(--navy);padding:14px 0;font-size:15.5px}.lipatan>summary span{font-weight:400;color:var(--redup);font-size:14px;margin-left:12px}
+.lipatan-grup{margin-top:34px;border-top:1px solid var(--garis)}.lipatan-grup>.lipatan{border-bottom:1px solid var(--garis)}.lipatan-grup>.lipatan[open]{padding-bottom:24px}
+.lipatan .siap{margin-top:4px}
+@media (max-width:780px){.kepala .aksi{flex-wrap:wrap}.kepala .aksi{position:relative;width:100%}.menu{position:static}.menu>div{left:0;right:auto;width:min(340px,100%)}.lipatan>summary span{display:block;margin-left:18px}}
 </style>
 </head>
 <body>
@@ -1385,9 +1400,9 @@ function panelSiap(){
   const K=Mesin11.kesiapan(S.p,S.F); if(!K.N) return '';
   const daf=(L,f)=>`<ul class="file">${L.map(d=>`<li><button class="jd2" data-a="buka" data-d="${esc(d.id)}">${esc(d.meta.judul)}</button>${f?` <span>${esc(f(d))}</span>`:''}</li>`).join('')}</ul>`;
   const per=[K.tanpa.length&&[`${K.tanpa.length} jurnal tanpa DOI`,'Bisa jadi memang tidak punya DOI, atau DOI-nya tidak tertulis di PDF. Cek di situs penerbit.',daf(K.tanpa)],K.tua.length&&[`${K.tua.length} jurnal lebih tua dari 10 tahun`,'Pertahankan bila berupa teori atau instrumen asli. Selain itu, cari penggantinya.',daf(K.tua,d=>d.meta.tahun)],K.lama.length&&[`${K.lama.length} jurnal terbit sebelum ${S.F.batas}`,'Masih di dalam 10 tahun, tetapi menurunkan porsi 5 tahun terakhir.',daf(K.lama,d=>d.meta.tahun)],K.tnpTh.length&&[`${K.tnpTh.length} jurnal tanpa tahun`,'Belum dihitung di cek kemutakhiran.',daf(K.tnpTh)]].filter(Boolean);
-  return `<section class="siap" aria-label="Kesiapan publikasi"><div class="siap-a"><h2>Kesiapan publikasi SINTA</h2><p class="siap-n">${K.skor}<small> dari 100</small></p><p class="siap-o">${K.ok} dari ${K.B.length} patokan terpenuhi</p><p class="sub">Hitungan aplikasi ini dari kondisi daftar pustaka Anda, bukan skor resmi SINTA atau ARJUNA.</p></div>
+  return lipat('siap',`Kesiapan publikasi SINTA: ${K.skor} dari 100<span>${K.ok} dari ${K.B.length} patokan terpenuhi</span>`,`<section class="siap" aria-label="Kesiapan publikasi"><div class="siap-a"><p class="siap-n">${K.skor}<small> dari 100</small></p><p class="siap-o">${K.ok} dari ${K.B.length} patokan terpenuhi</p><p class="sub">Hitungan aplikasi ini dari kondisi daftar pustaka Anda, bukan skor resmi SINTA atau ARJUNA.</p></div>
   <div class="siap-b">${K.B.map(b=>`<div><span class="l">${esc(b.l)}</span><b>${esc(b.v)}</b><span class="g"><i style="width:${Math.round(b.r*100)}%" class="${b.ok?'ok':''}"></i></span><span class="t">${b.ok?`<span class="baik">Terpenuhi</span>`:`<span class="perhatian">Belum</span>`}, ${esc(b.t)}</span></div>`).join('')}</div>
-  ${per.length?`<div class="siap-c">${per.map(([a,b,c])=>`<details><summary>${esc(a)}</summary><p>${esc(b)}</p>${c}</details>`).join('')}</div>`:''}</section>`;
+  ${per.length?`<div class="siap-c">${per.map(([a,b,c])=>`<details><summary>${esc(a)}</summary><p>${esc(b)}</p>${c}</details>`).join('')}</div>`:''}</section>`);
 }
 
 /* ---------- Tab: matriks pustaka ---------- */
@@ -1439,8 +1454,8 @@ function tabCari(){
     ${kd.length?`<ul class="kand">${kd.map(k=>{ const d=Mesin11.kandidatAda(k,S.p.doks); return `<li><div><b>${esc(k.judul||k.doi)}</b>${d?`<span class="lencana tinggi">PDF sudah di folder</span>`:'<span class="lencana abu">Belum ada PDF</span>'}${d?'':peluncurJudul(k.judul,k.doi)}</div><button class="tautan" data-a="hapus-kandidat" data-d="${esc(k.id)}">Hapus</button></li>`; }).join('')}</ul>`:''}</section>
   <div class="blok-kepala"><h2>Rekomendasi pencarian jurnal</h2></div><p class="sub" style="max-width:760px">Kata kunci dirakit dari variabel yang masih kurang referensinya. Tombol membuka hasil pencarian di tab baru.</p>
   <div class="alat"><label class="centang"><input type="checkbox" data-u="sejak" ${S.sejak?'checked':''}>Terbit sejak ${S.F.batas}</label><label class="centang"><input type="checkbox" data-u="bebas" ${S.bebas?'checked':''}>Hanya yang PDF-nya gratis (Semantic Scholar, PubMed, OpenAlex)</label></div>
-  ${R.length?`<ul class="rek">${R.map(r=>`<li><div class="rek-a"><h3>${esc(r.judul)}</h3><span class="sub">${J[r.lv]}</span></div><p>${esc(r.sebab)}</p><dl><dt>Inggris</dt><dd>${esc(r.en)} <button class="tautan" data-a="salin-kueri" data-d="${esc(r.en)}">Salin</button></dd><dt>Indonesia</dt><dd>${esc(r.id)} <button class="tautan" data-a="salin-kueri" data-d="${esc(r.id)}">Salin</button></dd></dl>${barisCari(r)}</li>`).join('')}</ul>`:'<p class="hampa">Isi variabel target dulu supaya kata kuncinya bisa dirakit.</p>'}
-  <p class="sub" style="max-width:760px;margin-top:18px">PubMed dan OpenAlex memakai kueri Inggris lengkap. Semantic Scholar tidak mengenal AND/OR, jadi hanya menerima istilah utamanya. Google Scholar dan Garuda memakai istilah Indonesia, dan Garuda mencari di judul artikel. Garuda memuat jurnal terakreditasi dan yang belum, jadi cek peringkatnya di situs SINTA.</p>`;
+  ${R.length?((f=>f(R.slice(0,3))+(R.length>3?lipat('rek',`Lihat ${R.length-3} topik lainnya`,f(R.slice(3))):''))(L=>`<ul class="rek">${L.map(r=>`<li><div class="rek-a"><h3>${esc(r.judul)}</h3><span class="sub">${J[r.lv]}</span></div><p>${esc(r.sebab)}</p>${barisCari(r)}<details class="lipat"><summary>Lihat kata kuncinya</summary><dl><dt>Inggris</dt><dd>${esc(r.en)} <button class="tautan" data-a="salin-kueri" data-d="${esc(r.en)}">Salin</button></dd><dt>Indonesia</dt><dd>${esc(r.id)} <button class="tautan" data-a="salin-kueri" data-d="${esc(r.id)}">Salin</button></dd></dl></details></li>`).join('')}</ul>`)):'<p class="hampa">Isi variabel target dulu supaya kata kuncinya bisa dirakit.</p>'}
+  <details class="lipat" style="margin-top:18px"><summary>Cara tiap situs mencari</summary><p class="sub" style="max-width:760px;margin-top:8px">PubMed dan OpenAlex memakai kueri Inggris lengkap. Semantic Scholar tidak mengenal AND/OR, jadi hanya menerima istilah utamanya. Google Scholar dan Garuda memakai istilah Indonesia, dan Garuda mencari di judul artikel. Garuda memuat jurnal terakreditasi dan yang belum, jadi cek peringkatnya di situs SINTA.</p></details>`;
 }
 
 /* ---------- Tab: cek draf ---------- */
@@ -1462,7 +1477,7 @@ function tabDraf(){
 }
 
 /* ---------- Ekspor referensi ---------- */
-function eksporRef(j){ const L=S.F.unik.slice().sort((a,b)=>Mesin.polos(sit(a)).localeCompare(Mesin.polos(sit(b)),'id')); $('.menu')?.removeAttribute('open'); if(!L.length) return roti('Belum ada jurnal untuk diekspor'); const kr=L.filter(d=>kurangData(d).length).length;
+function eksporRef(j){ const L=S.F.unik.slice().sort((a,b)=>Mesin.polos(sit(a)).localeCompare(Mesin.polos(sit(b)),'id')); tutupMenu(); if(!L.length) return roti('Belum ada jurnal untuk diekspor'); const kr=L.filter(d=>kurangData(d).length).length;
   unduh(`${namaAman(S.p.nama)}.${j}`,Mesin11[j](L),j==='ris'?'application/x-research-info-systems;charset=utf-8':'application/x-bibtex;charset=utf-8'); roti(`${L.length} referensi diunduh${kr?`. ${kr} di antaranya belum lengkap datanya`:''}`); }
 
 /* =====================================================================
@@ -1508,7 +1523,7 @@ const PdfJs = (() => {
 /* =====================================================================
    6. ANTARMUKA
    ===================================================================== */
-const VERSI='v1.2';
+const VERSI='v1.3';
 /* Halaman pendamping di Claude. Situs ini tidak mengirim apa pun ke sana; pengguna sendiri yang membuka file proyeknya. */
 const HAL_GAP='https://claude.ai/artifact/GNEoWfmdNtreEWVhbDCRRH';
 const $=(s,e=document)=>e.querySelector(s);
@@ -1526,7 +1541,7 @@ const PESAN={scan:'PDF ini berisi gambar halaman, bukan teks, jadi tidak ada yan
   kunci:'PDF ini meminta kata sandi. Buka dengan kata sandinya, cetak ke PDF baru, lalu masukkan versi barunya.', rusak:'File tidak bisa dibuka. Biasanya unduhan terputus atau yang tersimpan adalah halaman web. Unduh ulang dari situs penerbit.', kacau:'Huruf di PDF ini memakai penyandian khusus sehingga teksnya tidak terbaca benar. Coba unduh versi lain, atau jalankan OCR.'};
 const LVV=['Tidak ada','Disebut sekilas','Dibahas','Fokus'];
 
-const S={baris:'semua',semuaTemuan:false,sejak:true,bebas:false,mxJudul:false,batasKata:18,draf:null,p:null,tab:'arah',saring:'semua',urut:'skor',jenis:'semua',dokStat:'',rendahDP:true,F:null,proses:null,batal:false,teksAda:new Set()};
+const S={sub:{},buka:{},baris:'semua',semuaTemuan:false,sejak:true,bebas:false,mxJudul:false,batasKata:18,draf:null,p:null,tab:'arah',saring:'semua',urut:'skor',jenis:'semua',dokStat:'',rendahDP:true,F:null,proses:null,batal:false,teksAda:new Set()};
 const statSah=['p','r','ρ','OR','R²','n','β','uji'];
 
 // Popover dipakai supaya pesan tetap tampil di atas dialog
@@ -1544,7 +1559,18 @@ async function siapkan(p){
 async function bukaProyek(p){ S.p=p; Mesin11.migrasi(p); gambar(); if(await siapkan(p)&&S.p===p){ simpanP(); gambar(); } }
 
 /* ---------- Kerangka ---------- */
+/* Empat tab utama. Kunci S.tab tetap sama dengan versi lama, jadi semua pintasan antarbagian tetap berlaku. */
+const UTAMA=[['ringkasan','Ringkasan',['arah']],['jurnal','Jurnal',['jurnal','matriks','radar','cari']],['kutipan','Kutipan',['stat','dp']],['naskah','Naskah',['draf']]];
+const NAMA_SUB={jurnal:'Daftar',matriks:'Matriks',radar:'Temuan',cari:'Cari jurnal baru',stat:'Angka dan kutipan',dp:'Daftar pustaka'};
+const utama=()=>UTAMA.find(x=>x[2].includes(S.tab))||UTAMA[0];
+const $$=q=>[...document.querySelectorAll(q)];
+const tutupMenu=()=>$$('.menu[open]').forEach(m=>m.removeAttribute('open'));
+/* Bagian yang dilipat tetap terbuka saat layar digambar ulang */
+const lipat=(k,judul,isi)=>`<details class="lipatan" data-ingat="${k}" ${S.buka[k]?'open':''}><summary>${judul}</summary>${isi}</details>`;
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') tutupMenu(); });
+document.addEventListener('toggle',e=>{ const k=e.target.dataset?.ingat; if(k) S.buka[k]=e.target.open; },true);
 function gambar(){
+  S.sub[utama()[0]]=S.tab;
   S.F = S.p ? Mesin.folder(S.p) : null; S.akh = S.F ? Mesin.akhiranTahun(S.F.unik) : {};
   $('#proyek').innerHTML=Simpan.daftar().map(x=>`<li><button data-a="pilih-proyek" data-d="${esc(x.id)}" aria-current="${!!S.p&&S.p.id===x.id}">${esc(x.nama)}<small>${angka(x.n)} jurnal</small></button></li>`).join('');
   const pk=Simpan.pakai(), mx=5e6, ps=Math.min(100,pk/mx*100);
@@ -1554,19 +1580,24 @@ function gambar(){
   const n=S.p.doks.length;
   u.innerHTML=`
   <div class="kepala"><div><h1>${esc(S.p.nama)}</h1>
-    <p class="vars">${S.p.vars.length?`Variabel target: ${S.p.vars.map(v=>`<b>${esc(v.nama)}</b>`).join(', ')}. `:'Variabel target belum diisi. '}<button class="tautan" data-a="ubah-proyek">Ubah topik dan variabel</button></p></div>
-    <div class="aksi"><details class="menu"><summary class="tbl">Ekspor</summary><div>
-      <button data-a="ekspor-json">Proyek lengkap (.json)<small>Cadangan, atau untuk dibuka di laptop lain</small></button>
-      <button data-a="ekspor-csv" data-d=";">Ringkasan audit (.csv), pemisah titik koma<small>Untuk Excel dengan pengaturan Indonesia</small></button>
-      <button data-a="ekspor-csv" data-d=",">Ringkasan audit (.csv), pemisah koma<small>Untuk Google Sheets atau Excel berbahasa Inggris</small></button>
-      <button data-a="ekspor-ris">Referensi untuk Mendeley (.ris)<small>Bisa juga untuk Zotero dan EndNote</small></button>
-      <button data-a="ekspor-bib">Referensi BibTeX (.bib)<small>Untuk Zotero, Mendeley, dan LaTeX</small></button>
-      <button data-a="salin-dp">Salin daftar pustaka lengkap<small>${S.p.set.gaya==='harvard'?'Harvard':'APA 7'}, urut abjad, tanpa duplikat</small></button></div></details>
-      <button class="tbl utama" data-a="cari-gap">Cari gap dan novelty</button>
-      <button class="tbl bahaya" data-a="hapus-proyek">Hapus proyek</button></div></div>
+    <p class="vars">${S.p.vars.length?S.p.vars.map(v=>esc(v.nama)).join(', '):'Variabel target belum diisi. <button class="tautan" data-a="ubah-proyek">Isi sekarang</button>'}</p></div>
+    <div class="aksi">${n?`<details class="menu"><summary class="tbl">Tambah jurnal</summary><div>
+      <button data-a="pilih-folder">Pilih folder<small>File yang sudah pernah masuk dilewati</small></button>
+      <button data-a="pilih-file">Pilih file PDF<small>Bisa juga diseret langsung ke halaman ini</small></button></div></details>`:''}
+      <details class="menu"><summary class="tbl utama">Asisten Claude</summary><div>
+      <button data-a="cari-gap">Gap, novelty, dan draf<small>Mengunduh file proyek ini, lalu membuka halaman Claude</small></button>
+      <a href="${HAL_GAP}#parafrase" target="_blank" rel="noopener">Parafrase akademik<small>Makna, angka, dan sitasi tetap</small></a>
+      <p>Keduanya terbuka di Claude dan memakai kuota akun Anda.</p></div></details>
+      <details class="menu lain"><summary class="tbl">Lainnya</summary><div>
+      <button data-a="ubah-proyek">Ubah topik dan variabel</button>
+      <button data-a="ekspor-json">Cadangkan proyek (.json)<small>Bisa dibuka lagi di browser atau laptop lain</small></button>
+      <button data-a="ekspor-csv" data-d=";">Ringkasan untuk Excel (.csv)<small>Pemisah titik koma, pengaturan Indonesia</small></button>
+      <button data-a="ekspor-csv" data-d=",">Ringkasan untuk Google Sheets (.csv)<small>Pemisah koma</small></button>
+      <button data-a="hapus-proyek" class="bahaya">Hapus proyek</button></div></details></div></div>
   <div id="unggah">${unggah(n)}</div>
   ${S.penuh?`<div class="pemberitahuan">Ruang penyimpanan browser penuh, jadi perubahan terakhir belum tersimpan. Ekspor proyek ini ke .json, lalu hapus proyek lama yang tidak dipakai.<button class="tbl kecil" data-a="ekspor-json">Ekspor sekarang</button></div>`:''}
-  ${n?`<div class="tab" role="tablist">${[['arah','Arah dan feedback'],['jurnal',`Jurnal (${n})`],['matriks','Matriks pustaka'],['radar','Radar temuan'],['stat','Angka dan kutipan'],['cari','Cari jurnal'],['draf','Cek draf'],['dp','Daftar pustaka']].map(([k,t])=>`<button role="tab" data-a="tab" data-d="${k}" aria-selected="${S.tab===k}">${t}</button>`).join('')}</div>
+  ${n?`<div class="tab" role="tablist">${UTAMA.map(([k,t,L])=>`<button role="tab" data-a="tab" data-d="${S.sub[k]||L[0]}" aria-selected="${utama()[0]===k}">${t}${k==='jurnal'?` (${n})`:''}</button>`).join('')}</div>
+  ${utama()[2].length>1?`<div class="sub-tab" role="group" aria-label="Tampilan ${utama()[1]}">${utama()[2].map(k=>`<button data-a="tab" data-d="${k}" aria-pressed="${S.tab===k}">${NAMA_SUB[k]}</button>`).join('')}</div>`:''}
   <div class="panel" role="tabpanel" id="panel"></div>`:''}`;
   if(n) panel();
   const tb=$('.tab'), ta=$('.tab [aria-selected=true]'); if(tb&&ta) tb.scrollLeft=Math.max(0,ta.offsetLeft-tb.offsetLeft-40);   // tab aktif tetap terlihat di layar sempit
@@ -1576,8 +1607,7 @@ function unggah(n){
   if(S.proses){ const q=S.proses; return `<div class="unggah"><div class="proses"><span>Membaca ${q.i} dari ${q.n}: ${esc(q.f)}</span><button class="tbl kecil" data-a="batal">Hentikan</button><div class="jalur"><i style="width:${((q.i-1+q.h)/q.n*100).toFixed(1)}%"></i></div></div></div>`; }
   const tb=`<div class="tombol"><button class="tbl utama" data-a="pilih-folder">Pilih folder</button><button class="tbl" data-a="pilih-file">Pilih file PDF</button></div>`;
   const gagal=S.pdfGagal?`<div class="pemberitahuan">PDF.js belum bisa dimuat dari internet, jadi PDF baru belum bisa dibaca. Proyek yang tersimpan tetap bisa dibuka.<button class="tbl kecil" data-a="muat-ulang-pdfjs">Coba lagi</button></div>`:'';
-  return (n?`<div class="unggah"><p><b>Tambah jurnal</b> dengan menyeret PDF atau folder ke halaman ini. File yang sudah pernah masuk dilewati.</p>${tb}</div>`
-    :`<div class="unggah besar"><h2>Masukkan folder jurnal Anda</h2><p>Seret satu folder atau banyak PDF sekaligus ke sini. Semua file dibaca di laptop ini dan tidak diunggah ke mana pun.</p>${tb}</div>`)+gagal;
+  return (n?'':`<div class="unggah besar"><h2>Masukkan folder jurnal Anda</h2><p>Seret satu folder atau banyak PDF sekaligus ke sini. Semua file dibaca di laptop ini dan tidak diunggah ke mana pun.</p>${tb}</div>`)+gagal;
 }
 const perbaruiProses=()=>{ const e=$('#unggah'); if(e) e.innerHTML=unggah(S.p.doks.length); };
 
@@ -1586,8 +1616,10 @@ function gabungKata(a){ return a.length<2?a.join(''):a.slice(0,-1).join(', ')+(a
 function tabArah(){
   const F=S.F,p=S.p,N=F.unik.length;
   const fb=Mesin.umpanBalik(p,F); S.fb=fb;
-  const daftarFb=`<ul class="fb">${fb.map(f=>`<li><span class="${f.lv}">${IK[f.lv]}</span><div><h3>${esc(f.judul)}<span class="lv ${f.lv}">${LV[f.lv]}</span></h3><p>${esc(f.isi)}</p>${f.file?`<ul class="file">${f.file.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${f.aksi.length?`<div class="aksi">${f.aksi.map(a=>`<button class="tautan" data-a="${a.a}" data-d="${esc(a.d||'')}">${esc(a.t)}</button>`).join('')}</div>`:''}</div></li>`).join('')}</ul>`;
-  const blokFb=`<section class="blok"><div class="blok-kepala"><h2>Feedback dan rekomendasi riset</h2><button class="tautan" data-a="salin-fb">Salin semua</button></div>${daftarFb}</section>`;
+  const ringkas=a=>a.some(x=>x.a==='ke-cari')?a.filter(x=>x.a!=='salin-kueri'&&x.a!=='scholar'):a;   // tombol salin dan Scholar ada di Cari jurnal baru
+  const ulFb=L=>`<ul class="fb">${L.map(f=>`<li><span class="${f.lv}">${IK[f.lv]}</span><div><h3>${esc(f.judul)}<span class="lv ${f.lv}">${LV[f.lv]}</span></h3><p>${esc(f.isi)}</p>${f.file?`<ul class="file">${f.file.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${f.aksi.length?`<div class="aksi">${ringkas(f.aksi).map(a=>`<button class="tautan" data-a="${a.a}" data-d="${esc(a.d||'')}">${esc(a.t)}</button>`).join('')}</div>`:''}</div></li>`).join('')}</ul>`;
+  const daftarFb=ulFb(fb.slice(0,3))+(fb.length>3?lipat('fb',`Lihat ${fb.length-3} masukan lainnya`,ulFb(fb.slice(3))):'');
+  const blokFb=`<section class="blok"><div class="blok-kepala"><h2>Yang perlu ditindaklanjuti</h2><button class="tautan" data-a="salin-fb">Salin semua</button></div>${daftarFb}</section>`;
   if(!N) return `<p class="arah">Belum ada jurnal yang bisa dianalisis.</p>${blokFb.replace('class="blok"','class="blok" style="margin-top:24px"')}`;
   const T=F.tema.slice(0,4), pr=t=>`${Math.round(t.p)}%`;
   let arah='', ket='';
@@ -1600,9 +1632,8 @@ function tabArah(){
   const tema=`<section class="blok"><h2>Sebaran tema</h2><p class="sub">Rata-rata porsi penyebutan tema di tiap jurnal.</p><div class="batang">${tampil.map(t=>`<span class="l">${esc(t.l)}</span><span class="b" data-tip="${esc(`${t.p.toFixed(1).replace('.',',')}% dari semua penyebutan tema\nMuncul 3 kali atau lebih di ${t.j} jurnal`)}"><i class="${t.target?'t':''}" style="width:${(t.p/mx*100).toFixed(1)}%"></i></span><span class="n">${pr(t)}</span>`).join('')}</div>
     <div class="legenda"><span><i class="t"></i>Variabel target</span><span><i></i>Tema lain yang terdeteksi</span>${sisa>=1?`<span data-tip="${esc(kecil.sort((a,b)=>b.p-a.p).slice(0,12).map(t=>`${t.l} ${t.p.toFixed(1).replace('.',',')}%`).join('\n'))}">Tema kecil atau hanya di satu jurnal: ${Math.round(sisa)}%</span>`:''}</div></section>`;
   return `<p class="arah">${arah}</p>${ket?`<p class="arah-ket">${ket}</p>`:''}
-  ${panelSiap()}
-  <div class="dua">${blokFb}<div>${T.length?tema:''}${grafikTahun(F)}${kataKunci(F)}</div></div>
-  ${p.vars.length?rak(F):''}`;
+  <div class="dua">${blokFb}<div>${T.length?tema:kataKunci(F)}</div></div>
+  <div class="lipatan-grup">${panelSiap()}${lipat('rinci','Tahun terbit dan kata kunci dominan',`<div class="dua">${grafikTahun(F)}${T.length?kataKunci(F):''}</div>`)}${p.vars.length?lipat('rak','Rak bukti per variabel',rak(F)):''}</div>`;
 }
 function kataKunci(F){ return `<section class="blok"><h2>15 kata kunci dominan</h2><p class="sub">Dari isi semua jurnal, tanpa daftar pustaka, kata sambung, dan istilah umum penelitian.</p>
   <ol class="kunci">${F.kunci.map((k,i)=>`<li><span class="no">${i+1}</span><span>${esc(k.f)}</span><small data-tip="${esc(`${angka(k.n)} kali muncul di seluruh folder`)}">${k.j} jurnal</small><span class="g" style="width:${(k.v/F.kunci[0].v*100).toFixed(0)}%"></span></li>`).join('')}</ol></section>`;
@@ -1620,7 +1651,7 @@ function grafikTahun(F){
 }
 function rak(F){
   const D=F.unik.slice().sort((a,b)=>b.nilai.skor-a.nilai.skor), n=D.length;
-  return `<section class="blok" style="margin-top:44px"><h2>Rak bukti per variabel</h2><p class="sub">Setiap rak adalah satu variabel dan setiap punggung buku adalah satu jurnal, urut dari yang paling relevan. Kolom yang sama berarti jurnal yang sama. Klik untuk membuka rinciannya.</p>
+  return `<section class="blok"><p class="sub">Setiap rak adalah satu variabel dan setiap punggung buku adalah satu jurnal, urut dari yang paling relevan. Kolom yang sama berarti jurnal yang sama. Klik untuk membuka rinciannya.</p>
   <div class="rak-bungkus"><div class="rak" style="grid-template-columns:minmax(120px,190px) repeat(${n},minmax(7px,38px)) auto">${F.cakup.map((c,i)=>`${i?'<div class="papan"></div>':''}<div class="nm ${c.bahas?'':'krg'}">${esc(c.nama)}</div>${D.map(d=>{ const v=d.nilai.vs[i]; return `<button tabindex="-1" class="sl s${v.lv}" data-a="buka" data-d="${esc(d.id)}" aria-label="${esc(`${d.meta.judul}: ${LVV[v.lv]}`)}" data-tip="${esc(`${d.meta.judul}\n${LVV[v.lv]}, ${v.n} kali disebut`)}"><i></i></button>`; }).join('')}<div class="jm">dibahas di ${c.bahas} dari ${n}</div>`).join('')}</div></div>
   <div class="legenda"><span><i class="s3"></i>Fokus jurnal</span><span><i class="s2"></i>Dibahas</span><span><i class="s1"></i>Disebut sekilas</span><span>Kosong: tidak disebut</span></div></section>`;
 }
@@ -1825,7 +1856,7 @@ const Aksi={
   'scholar':q=>window.open(`https://scholar.google.com/scholar?q=${encodeURIComponent(q)}&as_ylo=${S.F.batas}`,'_blank','noopener'),
   'salin-kueri':q=>salinRoti(q,null,'Kata kunci pencarian disalin'), 'salin':t=>salinRoti(t,null,'Disalin'),
   'salin-fb':()=>salinRoti(`Feedback riset: ${S.p.nama}\n\n`+S.fb.map(f=>`[${LV[f.lv]}] ${f.judul}\n${f.isi}${f.file?'\n'+f.file.map(x=>'- '+x).join('\n'):''}`).join('\n\n'),null,'Semua feedback disalin'),
-  'salin-dp':()=>{ const L=daftarPustaka(); if(!L.length) return roti('Belum ada jurnal untuk disusun'); $('.menu')?.removeAttribute('open'); return salinRoti(L.map(x=>Mesin.polos(x.o)).join('\n\n'),L.map(x=>`<p style="margin:0 0 8pt 36pt;text-indent:-36pt">${htmlSit(x.o)}</p>`).join(''),`${L.length} rujukan disalin`); },
+  'salin-dp':()=>{ const L=daftarPustaka(); if(!L.length) return roti('Belum ada jurnal untuk disusun'); tutupMenu(); return salinRoti(L.map(x=>Mesin.polos(x.o)).join('\n\n'),L.map(x=>`<p style="margin:0 0 8pt 36pt;text-indent:-36pt">${htmlSit(x.o)}</p>`).join(''),`${L.length} rujukan disalin`); },
   'salin-sitasi':id=>{ const o=sit(dok(id)); return salinRoti(Mesin.polos(o),htmlSit(o),'Sitasi disalin'); },
   'salin-pustaka':id=>salinRoti(dok(id).pustaka.join('\n\n'),null,'Daftar pustaka jurnal ini disalin'),
   'salin-kalimat':s=>{ const [id,,i]=s.split('|'); const d=dok(id), x=d.stat[+i]; return salinRoti(`“${x.s}” ${sitT(d,hlm(d,x.h))}`,null,'Kalimat dan sitasinya disalin'); },
@@ -1842,16 +1873,16 @@ const Aksi={
   'cek-kandidat':()=>{ const e=$('#teksKand'), L=Mesin11.uraiKandidat(e.value); if(!L.length) return roti('Tempel dulu DOI atau judulnya'); const a=L.find(k=>!Mesin11.kandidatAda(k,S.p.doks)); if(a) window.open(a.doi?`https://doi.org/${encodeURI(a.doi)}`:Mesin11.tautanJudul(a.judul).s2,'_blank','noopener'); const ada=new Set(S.p.kandidat.map(k=>k.doi||Mesin.norma(k.judul))); for(const k of L.slice().reverse()) if(!ada.has(k.doi||Mesin.norma(k.judul))) S.p.kandidat.unshift({id:Simpan.uid(),...k});
     simpanP(); panel(); roti(!a?'PDF-nya sudah ada di folder ini':L.length>1?`${L.length} kandidat masuk daftar. ${a.doi||'Judul pertama'} dibuka di tab baru.`:'Kandidat masuk daftar dan dibuka di tab baru.'); },
   'hapus-kandidat':id=>{ S.p.kandidat=S.p.kandidat.filter(k=>k.id!==id); simpanP(); panel(); },
-  'ekspor-csv':s=>{ unduh(`audit-${namaAman(S.p.nama)}.csv`,csv(s),'text/csv;charset=utf-8'); $('.menu')?.removeAttribute('open'); roti('Ringkasan audit diunduh'); },
+  'ekspor-csv':s=>{ unduh(`audit-${namaAman(S.p.nama)}.csv`,csv(s),'text/csv;charset=utf-8'); tutupMenu(); roti('Ringkasan audit diunduh'); },
   'cari-gap':async()=>{ const f=await unduhProyek();
-    $('#dlgForm').innerHTML=`<h2>Cari gap dan novelty di Claude</h2>
+    $('#dlgForm').innerHTML=`<h2>Gap, novelty, dan draf di Claude</h2>
     <p style="margin-top:10px">File <b>${esc(f)}</b> sudah diunduh. Buka halaman pendamping di Claude, lalu pilih file itu di sana.</p>
     <p class="bantu" style="margin-top:12px">Pencarian gap dan penyusunan draf memakai AI, jadi memerlukan akun Claude Anda dan memakai kuotanya. Setelah Anda membuka file itu di Claude, judul dan cuplikan jurnalnya dikirim ke Claude, sedangkan kata kunci pencariannya dikirim ke Consensus. Aplikasi ini sendiri tetap bekerja di laptop.</p>
-    <div class="kaki"><button class="tbl" data-a="tutup-form">Tutup</button><a class="tbl utama" style="text-decoration:none" href="${HAL_GAP}" target="_blank" rel="noopener">Buka halaman Claude</a></div>`; $('#dlgForm').showModal(); },
-  'ekspor-json':async()=>{ await unduhProyek(); $('.menu')?.removeAttribute('open'); roti('Proyek diekspor. File PDF aslinya tidak ikut di dalamnya.'); },
+    <div class="kaki"><button class="tbl" data-a="tutup-form">Tutup</button><a class="tbl utama" style="text-decoration:none" href="${HAL_GAP}#gap" target="_blank" rel="noopener">Buka halaman Claude</a></div>`; $('#dlgForm').showModal(); },
+  'ekspor-json':async()=>{ await unduhProyek(); tutupMenu(); roti('Proyek diekspor. File PDF aslinya tidak ikut di dalamnya.'); },
 };
 const SaatProses=/^(?:batal|tab|saring.*|jenis|stat-dok|buka|buka-pdf|tutup-rinci|tutup-form|salin.*|cek-kutipan|scholar|ke-.*|baris-radar|semua-temuan|periksa-draf|jurnal-dok)$/;
-document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); const mn=$('.menu[open]'); if(mn&&!e.target.closest('.menu')) mn.removeAttribute('open');
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); const mn=e.target.closest('.menu'), dlm=e.target.closest('.menu>div'); $$('.menu[open]').forEach(m=>{ if(m!==mn||dlm) m.removeAttribute('open'); });
   if(e.target.nodeName==='DIALOG'){ const r=e.target.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) e.target.close(); return; }
   if(b){ muncul($('#tip'),false); if(S.proses&&!SaatProses.test(b.dataset.a)) return roti('Tunggu proses membaca PDF selesai, atau tekan Hentikan'); Promise.resolve(Aksi[b.dataset.a]?.(b.dataset.d,b)).catch(x=>{ console.error(x); roti('Ada yang gagal: '+x.message); }); } });
 document.addEventListener('submit',e=>{ const f=e.target; if(!f.dataset.f) return; e.preventDefault();
